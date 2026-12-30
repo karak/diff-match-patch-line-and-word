@@ -19,11 +19,12 @@ declare module 'diff-match-patch' {
     diff_lineMode(text1: string, text2: string): Diff[];
 
     /**
-     * Execute {@link diff_main} word by word.
+     * Execute {@link diff_main} word by word. Set cleanupSemantic to simplify edits
+     * before expanding the tokens back into words.
      *
      * @see diff_main -- interface compatible without options.
      */
-    diff_wordMode(text1: string, text2: string): Diff[];
+    diff_wordMode(text1: string, text2: string, options?: { cleanupSemantic?: boolean }): Diff[];
 
     /**
      * Word version {@link diff_linesToChars_}.
@@ -46,9 +47,12 @@ diff_match_patch.prototype.diff_lineMode = function (text1: string, text2: strin
   return diffs;
 };
 
-diff_match_patch.prototype.diff_wordMode = function (text1: string, text2: string) {
+diff_match_patch.prototype.diff_wordMode = function (text1, text2, options) {
   const { chars1, chars2, lineArray } = this.diff_wordsToChars_(text1, text2);
   const diffs = this.diff_main(chars1, chars2, false);
+  if (options && options.cleanupSemantic) {
+    this.diff_cleanupSemantic(diffs);
+  }
   this.diff_charsToLines_(diffs, lineArray);
   return diffs;
 };
