@@ -1,5 +1,6 @@
 import { diff_match_patch, DIFF_DELETE, DIFF_EQUAL, DIFF_INSERT } from 'diff-match-patch';
 import * as assert from 'power-assert';
+import { it } from 'mocha';
 import '../src/index';
 
 describe('diff-match-match', () => {
@@ -22,6 +23,32 @@ describe('diff-match-match', () => {
         DIFF_EQUAL,
         '.',
       ]]);
+    });
+
+    it('cleans up changes without splitting a shared word suffix', () => {
+      const oldText = 'My name is Dave Peanut.';
+      const newText = 'My name is Steve Apricot.';
+      const spans = diff.diff_wordMode(oldText, newText, { cleanupSemantic: true });
+
+      assert.deepStrictEqual(spans, [
+        [DIFF_EQUAL, 'My name is '],
+        [DIFF_DELETE, 'Dave Peanut'],
+        [DIFF_INSERT, 'Steve Apricot'],
+        [DIFF_EQUAL, '.'],
+      ]);
+    });
+
+    it('keeps the existing word diff unless cleanup is requested', () => {
+      const oldText = 'Dave Peanut';
+      const newText = 'Steve Apricot';
+      const expected = [
+        [DIFF_DELETE, 'Dave'], [DIFF_INSERT, 'Steve'], [DIFF_EQUAL, ' '],
+        [DIFF_DELETE, 'Peanut'], [DIFF_INSERT, 'Apricot'],
+      ];
+
+      assert.deepStrictEqual(diff.diff_wordMode(oldText, newText), expected);
+      const uncleaned = diff.diff_wordMode(oldText, newText, { cleanupSemantic: false });
+      assert.deepStrictEqual(uncleaned, expected);
     });
 
     it('compares word by word.', () => {
