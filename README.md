@@ -39,7 +39,20 @@ Execute diff\_main __line-by-line__.
 
 Execute diff\_main __word-by-word__.
 
-The signature is same.
+By default this takes the same two arguments as line mode and keeps the original
+word diff. To group small edits for display without splitting words, pass
+`{ cleanupSemantic: true }` as the third argument:
+
+```javascript
+const spans = dmp.diff_wordMode('My name is Dave Peanut.', 'My name is Steve Apricot.', {
+  cleanupSemantic: true,
+});
+// [[0, 'My name is '], [-1, 'Dave Peanut'], [1, 'Steve Apricot'], [0, '.']]
+```
+
+This option runs cleanup on the encoded word tokens. Calling the upstream
+`diff_cleanupSemantic(spans)` on the returned strings instead works on
+characters and can move part of a word into an equality.
 
 How to use
 ----
